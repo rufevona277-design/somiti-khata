@@ -120,6 +120,9 @@
       border-color: var(--primary);
       font-weight: 600;
     }
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .auth-tab { flex: 1; justify-content: center; text-align: center; }
+    .auth-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; }
     .page { display: none; }
     .page.active { display: block; }
     .grid {
@@ -365,10 +368,11 @@
       <div class="top-actions no-print">
         <div class="pill" id="todayPill"></div>
         <div class="pill" id="cloudStatusPill">লোকাল মোড</div>
-        <button class="btn secondary small" id="installBtn" onclick="installApp()" style="display:none;">অ্যাপ ইনস্টল</button>
-        <button class="btn secondary small" onclick="exportData()">ব্যাকআপ ডাউনলোড</button>
-        <button class="btn secondary small" onclick="triggerImport()">ব্যাকআপ রিস্টোর</button>
-        <button class="btn secondary small" id="lockNowBtn" onclick="lockApp()" style="display:none;">লক করুন</button>
+        <div class="pill" id="userPill" style="display:none;"></div>
+        <button class="btn secondary small admin-only" id="installBtn" onclick="installApp()" style="display:none;">অ্যাপ ইনস্টল</button>
+        <button class="btn secondary small admin-only" onclick="exportData()">ব্যাকআপ ডাউনলোড</button>
+        <button class="btn secondary small admin-only" onclick="triggerImport()">ব্যাকআপ রিস্টোর</button>
+        <button class="btn secondary small" id="logoutBtn" onclick="logout()" style="display:none;">লগআউট</button>
         <input type="file" id="importFile" accept="application/json" style="display:none" onchange="importData(event)">
       </div>
     </div>
@@ -481,6 +485,10 @@
                 <input id="memberPhone" placeholder="01XXXXXXXXX" />
               </div>
               <div class="field">
+                <label for="memberCode">সদস্য আইডি (লগইন)</label>
+                <input id="memberCode" placeholder="খালি রাখলে অটো (যেমন: S001)" autocapitalize="characters" />
+              </div>
+              <div class="field">
                 <label for="memberRole">পদবি</label>
                 <select id="memberRole">
                   <option value="সদস্য">সদস্য</option>
@@ -527,6 +535,7 @@
               <thead>
                 <tr>
                   <th>#</th>
+                  <th>আইডি</th>
                   <th>নাম</th>
                   <th>মোবাইল</th>
                   <th>অবস্থা</th>
@@ -958,6 +967,11 @@
       </div>
     </section>
 
+    <!-- MEMBER PORTAL -->
+    <section class="page" id="page-portal">
+      <div id="portalArea"></div>
+    </section>
+
     <!-- REPORTS -->
     <section class="page" id="page-reports">
       <div class="card">
@@ -1029,23 +1043,26 @@
 
           <hr style="border:none;border-top:1px solid #e6eeeb; margin:16px 0;">
 
-          <h3 style="margin-top:0;">পিন লক</h3>
-          <div id="pinMsg" class="msg"></div>
+          <h3 style="margin-top:0;">অ্যাডমিন লগইন</h3>
+          <div id="adminCredMsg" class="msg"></div>
           <div class="form-grid">
             <div class="field">
-              <label for="pinNew">নতুন পিন (৪-৬ সংখ্যা)</label>
-              <input id="pinNew" type="password" inputmode="numeric" maxlength="6" placeholder="যেমন: 1234" />
+              <label for="adminUsername">অ্যাডমিন ইউজারনেম</label>
+              <input id="adminUsername" autocomplete="username" placeholder="যেমন: admin" />
             </div>
             <div class="field">
-              <label for="pinConfirm">পিন নিশ্চিত করুন</label>
-              <input id="pinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="আবার লিখুন" />
+              <label for="adminNewPass">নতুন পাসওয়ার্ড</label>
+              <input id="adminNewPass" type="password" autocomplete="new-password" placeholder="কমপক্ষে ৪ অক্ষর" />
+            </div>
+            <div class="field">
+              <label for="adminConfirmPass">পাসওয়ার্ড নিশ্চিত করুন</label>
+              <input id="adminConfirmPass" type="password" autocomplete="new-password" placeholder="আবার লিখুন" />
             </div>
           </div>
           <div class="btn-row">
-            <button class="btn" onclick="setPin()">পিন চালু/আপডেট</button>
-            <button class="btn secondary" onclick="removePin()">পিন বন্ধ করুন</button>
+            <button class="btn" onclick="saveAdminAccount()">অ্যাডমিন তথ্য সংরক্ষণ</button>
           </div>
-          <p class="muted" style="font-size:12px; margin-bottom:0;">পিন চালু থাকলে অ্যাপ খুলতে পিন লাগবে। পিন ভুলে গেলে ব্যাকআপ ফাইল থাকলে রিস্টোর করে ব্যবহার করতে পারবেন।</p>
+          <p class="muted" style="font-size:12px; margin-bottom:0;">অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড দিয়ে সব হিসাব দেখা ও পরিবর্তন করা যায়। পাসওয়ার্ড শুধু হ্যাশ করে রাখা হয়, তাই ভুলে গেলে মনে রাখুন — ইউজারনেম অপরিবর্তিত রেখে এখান থেকেই নতুন পাসওয়ার্ড সেট করা যায়।</p>
         </div>
       </div>
 
@@ -1108,23 +1125,114 @@
     </div>
   </div>
 
-  <!-- PIN lock overlay -->
-  <div class="modal" id="lockOverlay" style="display:none; z-index:100; background: rgba(24,35,33,0.55);">
-    <div class="modal-card" style="max-width:420px;">
+  <!-- Auth / login overlay -->
+  <div class="modal" id="authOverlay" style="display:none; z-index:100; background: rgba(24,35,33,0.55);">
+    <div class="modal-card" style="max-width:460px;">
       <div style="text-align:center; margin-bottom:10px;">
         <div class="logo" style="margin:0 auto 10px;">৳</div>
-        <h3 style="margin:0;">সমিতি খাতা লক করা</h3>
-        <p class="muted" style="margin:6px 0 0;">চালিয়ে যেতে পিন দিন</p>
+        <h3 id="authTitle" style="margin:0;">সমিতি খাতা</h3>
+        <p class="muted" id="authSubtitle" style="margin:6px 0 0;">লগইন করুন</p>
       </div>
-      <div id="lockMsg" class="msg error"></div>
-      <div class="field">
-        <label for="unlockPin">পিন</label>
-        <input id="unlockPin" type="password" inputmode="numeric" maxlength="6" placeholder="আপনার পিন" onkeydown="if(event.key==='Enter'){event.preventDefault(); unlockApp();}" />
+      <div id="authMsg" class="msg error"></div>
+
+      <div id="authSetup" style="display:none;">
+        <div class="note-box" style="margin-bottom:12px;">
+          <strong>প্রথমবার:</strong> অ্যাপটি ব্যবহার করতে একটি অ্যাডমিন অ্যাকাউন্ট তৈরি করুন। এই ইউজারনেম ও পাসওয়ার্ড দিয়েই সব হিসাব পরিচালনা করবেন।
+        </div>
+        <form onsubmit="createAdminAccount(event)">
+          <div class="field">
+            <label for="setupUsername">অ্যাডমিন ইউজারনেম *</label>
+            <input id="setupUsername" autocomplete="username" placeholder="যেমন: admin" required />
+          </div>
+          <div class="field">
+            <label for="setupPass">পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *</label>
+            <input id="setupPass" type="password" autocomplete="new-password" required />
+          </div>
+          <div class="field">
+            <label for="setupPassConfirm">পাসওয়ার্ড নিশ্চিত করুন *</label>
+            <input id="setupPassConfirm" type="password" autocomplete="new-password" required />
+          </div>
+          <div class="btn-row" style="justify-content:center;">
+            <button type="submit" class="btn">অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</button>
+          </div>
+        </form>
       </div>
-      <div class="btn-row" style="justify-content:center;">
-        <button class="btn" onclick="unlockApp()">আনলক করুন</button>
+
+      <div id="authLogin">
+        <div class="auth-tabs">
+          <button type="button" class="btn secondary small auth-tab active" id="authTabAdmin" onclick="setAuthTab('admin')">অ্যাডমিন লগইন</button>
+          <button type="button" class="btn secondary small auth-tab" id="authTabMember" onclick="setAuthTab('member')">সদস্য লগইন</button>
+        </div>
+
+        <div id="authAdminPane">
+          <form onsubmit="adminLogin(event)">
+            <div id="authLegacyPinBox" style="display:none;">
+              <div class="field">
+                <label for="authPin">অ্যাডমিন পিন *</label>
+                <input id="authPin" type="password" inputmode="numeric" maxlength="6" placeholder="পুরনো পিন" />
+              </div>
+            </div>
+            <div id="authCredBox">
+              <div class="field">
+                <label for="authUsername">অ্যাডমিন ইউজারনেম *</label>
+                <input id="authUsername" autocomplete="username" placeholder="ইউজারনেম" />
+              </div>
+              <div class="field">
+                <label for="authPassword">পাসওয়ার্ড *</label>
+                <input id="authPassword" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" />
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:center;">
+              <button type="submit" class="btn">অ্যাডমিন লগইন</button>
+            </div>
+          </form>
+          <p class="muted" style="font-size:12px; text-align:center; margin:10px 0 0;">অ্যাডমিনের সব হিসাব দেখা ও পরিচালনা করতে লগইন করুন।</p>
+        </div>
+
+        <div id="authMemberPane" style="display:none;">
+          <form onsubmit="memberLogin(event)">
+            <div class="field">
+              <label for="authMemberCode">সদস্য আইডি *</label>
+              <input id="authMemberCode" placeholder="যেমন: S001" autocapitalize="characters" autocomplete="username" />
+            </div>
+            <div class="field">
+              <label for="authMemberPass">পাসওয়ার্ড *</label>
+              <input id="authMemberPass" type="password" autocomplete="current-password" placeholder="পাসওয়ার্ড" />
+            </div>
+            <div class="btn-row" style="justify-content:center;">
+              <button type="submit" class="btn">সদস্য লগইন</button>
+            </div>
+          </form>
+          <p class="muted" id="authMemberHint" style="font-size:12px; text-align:center; margin:10px 0 0;">সদস্য আইডি ও পাসওয়ার্ড সমিতির অ্যাডমিনের কাছ থেকে নিন।</p>
+        </div>
       </div>
-      <p class="muted" style="font-size:12px; text-align:center; margin:14px 0 0;">পিন ভুলে গেলে ব্রাউজার ডেটা ক্লিয়ার করলে পিন মুছবে (কিন্তু লোকাল ডেটাও মুছতে পারে)। তাই নিয়মিত ব্যাকআপ রাখুন।</p>
+    </div>
+  </div>
+
+  <!-- Member password modal (admin) -->
+  <div class="modal" id="memberPassModal" onclick="if(event.target===this) closeMemberPassModal()">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="card-header">
+        <h3>সদস্যের লগইন পাসওয়ার্ড</h3>
+        <button class="btn secondary small no-print" onclick="closeMemberPassModal()">বন্ধ</button>
+      </div>
+      <div id="memberPassMsg" class="msg"></div>
+      <p id="memberPassInfo" class="muted" style="margin-top:0;"></p>
+      <form onsubmit="saveMemberPassword(event)">
+        <input type="hidden" id="memberPassId" />
+        <div class="field">
+          <label for="memberPassNew">নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *</label>
+          <input id="memberPassNew" type="password" autocomplete="new-password" required />
+        </div>
+        <div class="field">
+          <label for="memberPassConfirm">পাসওয়ার্ড নিশ্চিত করুন *</label>
+          <input id="memberPassConfirm" type="password" autocomplete="new-password" required />
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn">পাসওয়ার্ড সংরক্ষণ</button>
+        </div>
+      </form>
+      <p class="muted" style="font-size:12px; margin-bottom:0;">পাসওয়ার্ড শুধু হ্যাশ করে রাখা হয়, তাই পরে দেখা যায় না। সদস্যকে তার আইডি (সদস্য তালিকায় দেখানো) ও এই পাসওয়ার্ড জানিয়ে দিন। ভুলে গেলে এখান থেকে আবার নতুন পাসওয়ার্ড সেট করুন।</p>
     </div>
   </div>
 
@@ -1161,12 +1269,11 @@
       transactions: [],
       investments: [],
       investmentReturns: [],
-      meta: { lastBackupAt: '', pinHash: '', schema: 3 }
+      meta: { lastBackupAt: '', pinHash: '', admin: null, schema: 4 }
     });
 
     let db = loadData();
     let deferredInstallPrompt = null;
-    let appUnlocked = false;
     let supabaseClient = null;
     let cloudSession = null;
     let cloudSyncTimer = null;
@@ -1248,10 +1355,14 @@
     }
 
     function showPage(page) {
+      if (!currentUser) return;
+      if (currentUser.role !== 'admin') page = 'portal';
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active','print-active'));
       const target = document.getElementById('page-' + page);
+      if (!target) return;
       target.classList.add('active','print-active');
       document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      if (page === 'portal') renderPortal();
       if (page === 'dashboard') renderDashboard();
       if (page === 'members') renderMembers();
       if (page === 'savings') { refreshMemberSelects(); renderSavings(); updateSavingSummary(); }
@@ -1271,8 +1382,18 @@
       applyBranding();
       updateLastBackupText();
       refreshBackupReminder();
-      updateLockButton();
+      loadAdminForm();
       updateCloudUI();
+    }
+    function loadAdminForm() {
+      const el = document.getElementById('adminUsername');
+      if (!el) return;
+      const admin = (db.meta && db.meta.admin) || {};
+      el.value = admin.username || '';
+      const np = document.getElementById('adminNewPass');
+      const cp = document.getElementById('adminConfirmPass');
+      if (np) np.value = '';
+      if (cp) cp.value = '';
     }
     function saveSettings(e) {
       e.preventDefault();
@@ -1289,15 +1410,45 @@
       const type = db.settings.orgType || 'সঞ্চয় সমিতি';
       document.getElementById('appTitle').textContent = name;
       document.getElementById('appSubtitle').textContent = type + ' — সঞ্চয়, কর্জ, বিনিয়োগ, আয়-ব্যয় ও হিসাবের সহজ ডিজিটাল খাতা';
+      const authTitle = document.getElementById('authTitle');
+      if (authTitle) authTitle.textContent = name;
       document.title = name;
     }
 
     // MEMBERS
+    function cleanMemberCode(v) { return String(v || '').trim().toUpperCase(); }
+    function nextMemberCode(list) {
+      const arr = list || db.members;
+      let max = 0;
+      arr.forEach(m => {
+        const mm = String(m.memberCode || '').match(/^S(\d+)$/i);
+        if (mm) max = Math.max(max, parseInt(mm[1], 10));
+      });
+      return 'S' + String(max + 1).padStart(3, '0');
+    }
+    function ensureMemberCodes() {
+      let changed = false;
+      db.members.forEach(m => {
+        if (!m.memberCode) { m.memberCode = nextMemberCode(); changed = true; }
+      });
+      return changed;
+    }
+    function memberByCode(code) {
+      const c = cleanMemberCode(code);
+      if (!c) return null;
+      return db.members.find(m => (m.memberCode || '').toUpperCase() === c) || null;
+    }
     function saveMember(e) {
       e.preventDefault();
       const id = document.getElementById('memberId').value;
       const name = document.getElementById('memberName').value.trim();
       if (!name) return showMsg('memberMsg', 'সদস্যের নাম দিন।', 'error');
+      const code = cleanMemberCode(document.getElementById('memberCode').value);
+      if (code && !/^[A-Z0-9_-]{2,20}$/.test(code)) return showMsg('memberMsg', 'সদস্য আইডি ইংরেজি অক্ষর/সংখ্যা দিয়ে দিন (যেমন S001)।', 'error');
+      if (code) {
+        const dup = db.members.find(m => m.id !== id && (m.memberCode || '').toUpperCase() === code);
+        if (dup) return showMsg('memberMsg', `এই সদস্য আইডি (${code}) "${dup.name}" এর কাছে আছে। অন্য আইডি দিন।`, 'error');
+      }
       const payload = {
         name,
         phone: document.getElementById('memberPhone').value.trim(),
@@ -1307,13 +1458,18 @@
         nominee: document.getElementById('memberNominee').value.trim(),
         status: document.getElementById('memberStatus').value,
       };
+      let savedCode = code;
       if (id) {
         const m = memberById(id);
-        if (m) Object.assign(m, payload);
+        if (m) {
+          if (!code) savedCode = m.memberCode || nextMemberCode();
+          Object.assign(m, payload, { memberCode: savedCode });
+        }
         showMsg('memberMsg', 'সদস্যের তথ্য আপডেট হয়েছে।', 'success');
       } else {
-        db.members.push({ id: uid(), createdAt: todayISO(), ...payload });
-        showMsg('memberMsg', 'নতুন সদস্য যোগ হয়েছে।', 'success');
+        if (!code) savedCode = nextMemberCode();
+        db.members.push({ id: uid(), createdAt: todayISO(), memberCode: savedCode, ...payload });
+        showMsg('memberMsg', `নতুন সদস্য যোগ হয়েছে। সদস্য আইডি: ${savedCode}`, 'success');
       }
       saveData();
       resetMemberForm();
@@ -1327,6 +1483,7 @@
       document.getElementById('memberId').value = m.id;
       document.getElementById('memberName').value = m.name;
       document.getElementById('memberPhone').value = m.phone || '';
+      document.getElementById('memberCode').value = m.memberCode || '';
       document.getElementById('memberRole').value = m.role || 'সদস্য';
       document.getElementById('memberShare').value = m.share || 0;
       document.getElementById('memberAddress').value = m.address || '';
@@ -1340,6 +1497,7 @@
     function resetMemberForm() {
       document.getElementById('memberForm').reset();
       document.getElementById('memberId').value = '';
+      document.getElementById('memberCode').value = '';
       document.getElementById('memberShare').value = 1;
       document.getElementById('memberStatus').value = 'active';
       document.getElementById('memberRole').value = 'সদস্য';
@@ -1350,7 +1508,7 @@
       const m = memberById(id);
       if (!m) return;
       const hasData = db.savings.some(s => s.memberId===id) || db.loans.some(l=>l.memberId===id) || db.investments.some(i=>i.memberId===id);
-      const ok = confirm(`"${m.name}" মুছে ফেলবেন?` + (hasData ? '\nসতর্কতা: এই সদস্যের লেনদেনের রেকর্ড আছে। মুছলে রিপোর্টে নাম "অজানা সদস্য" দেখাতে পারে।' : ''));
+      const ok = confirm(`"${m.name}" মুছে ফেলবেন?` + (m.passHash ? '\nসতর্কতা: এই সদস্যের লগইন পাসওয়ার্ডও মুছে যাবে।' : '') + (hasData ? '\nসতর্কতা: এই সদস্যের লেনদেনের রেকর্ড আছে। মুছলে রিপোর্টে নাম "অজানা সদস্য" দেখাতে পারে।' : ''));
       if (!ok) return;
       db.members = db.members.filter(x => x.id !== id);
       saveData();
@@ -1362,30 +1520,71 @@
       const q = (document.getElementById('memberSearch').value || '').trim().toLowerCase();
       const list = db.members.filter(m => {
         if (!q) return true;
-        return (m.name||'').toLowerCase().includes(q) || (m.phone||'').toLowerCase().includes(q);
+        return (m.name||'').toLowerCase().includes(q) || (m.phone||'').toLowerCase().includes(q) || (m.memberCode||'').toLowerCase().includes(q);
       });
       const tbody = document.getElementById('membersBody');
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="empty">কোনো সদস্য পাওয়া যায়নি।</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">কোনো সদস্য পাওয়া যায়নি।</td></tr>';
         return;
       }
       tbody.innerHTML = list.map((m, i) => `
         <tr>
           <td class="mono">${i+1}</td>
+          <td class="mono" style="font-weight:600">${escapeHtml(m.memberCode || '-')}</td>
           <td>
             <div style="font-weight:600">${escapeHtml(m.name)}</div>
             <div class="muted" style="font-size:12px">${escapeHtml(m.role || 'সদস্য')}${m.share ? ' · শেয়ার: ' + escapeHtml(m.share) : ''}</div>
+            <div style="font-size:12px">${m.passHash ? '<span class="good-text">লগইন পাসওয়ার্ড সেট আছে</span>' : '<span class="muted">লগইন পাসওয়ার্ড সেট করা হয়নি</span>'}</div>
           </td>
           <td class="mono">${escapeHtml(m.phone || '-')}</td>
           <td>${m.status === 'active' ? '<span class="badge green">সক্রিয়</span>' : '<span class="badge gray">সাবেক</span>'}</td>
           <td class="no-print">
             <div class="split">
               <button class="btn secondary small" onclick="editMember('${m.id}')">সম্পাদনা</button>
+              <button class="btn secondary small" onclick="openMemberPassModal('${m.id}')">পাসওয়ার্ড</button>
               <button class="btn danger small" onclick="deleteMember('${m.id}')">মুছুন</button>
             </div>
           </td>
         </tr>
       `).join('');
+    }
+    function openMemberPassModal(id) {
+      const m = memberById(id);
+      if (!m) return;
+      if (!m.memberCode) { m.memberCode = nextMemberCode(); saveData(); renderMembers(); }
+      document.getElementById('memberPassId').value = id;
+      document.getElementById('memberPassInfo').innerHTML = `<strong>${escapeHtml(m.name)}</strong> · সদস্য আইডি: <span class="mono" style="font-weight:600">${escapeHtml(m.memberCode)}</span> — ${m.passHash ? 'পাসওয়ার্ড সেট আছে (নতুন দিলে পরিবর্তন হবে)।' : 'এখনো পাসওয়ার্ড সেট করা হয়নি।'}`;
+      document.getElementById('memberPassNew').value = '';
+      document.getElementById('memberPassConfirm').value = '';
+      hideMsg('memberPassMsg');
+      document.getElementById('memberPassModal').classList.add('show');
+      setTimeout(() => { const i = document.getElementById('memberPassNew'); if (i) i.focus(); }, 60);
+    }
+    function closeMemberPassModal() {
+      const modal = document.getElementById('memberPassModal');
+      modal.classList.remove('show');
+      document.getElementById('memberPassNew').value = '';
+      document.getElementById('memberPassConfirm').value = '';
+      hideMsg('memberPassMsg');
+    }
+    async function saveMemberPassword(e) {
+      e.preventDefault();
+      const id = document.getElementById('memberPassId').value;
+      const m = memberById(id);
+      if (!m) return showMsg('memberPassMsg', 'সদস্য পাওয়া যায়নি।', 'error');
+      const p1 = document.getElementById('memberPassNew').value;
+      const p2 = document.getElementById('memberPassConfirm').value;
+      if (p1.length < 4) return showMsg('memberPassMsg', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+      if (p1 !== p2) return showMsg('memberPassMsg', 'দুইটি পাসওয়ার্ড মিলছে না।', 'error');
+      if (!m.memberCode) m.memberCode = nextMemberCode();
+      const salt = makeSalt();
+      m.passSalt = salt;
+      m.passHash = await hashSecret(p1, salt);
+      saveData();
+      closeMemberPassModal();
+      renderMembers();
+      refreshMemberSelects();
+      showMsg('globalMsg', `${m.name} এর লগইন পাসওয়ার্ড সংরক্ষিত হয়েছে (আইডি: ${m.memberCode})।`, 'success');
     }
 
     function refreshMemberSelects() {
@@ -2184,7 +2383,7 @@
       const invNetM = myInvests.reduce((a,i)=>a+investSummary(i).net,0);
 
       const waText = encodeURIComponent(
-        `${org}\nসদস্য স্টেটমেন্ট\nনাম: ${m.name}\nমোবাইল: ${m.phone || '-'}\nসঞ্চয় জমা: ${fmtMoney(dep)}\nউত্তোলন: ${fmtMoney(wd)}\nসঞ্চয় স্থিতি: ${fmtMoney(dep-wd)}\nকর্জ: ${fmtMoney(loanGiven)}\nআদায়: ${fmtMoney(loanPaidAmt)}\nকর্জ বাকি: ${fmtMoney(due)}` +
+        `${org}\nসদস্য স্টেটমেন্ট\nনাম: ${m.name}\nসদস্য আইডি: ${m.memberCode || '-'}\nমোবাইল: ${m.phone || '-'}\nসঞ্চয় জমা: ${fmtMoney(dep)}\nউত্তোলন: ${fmtMoney(wd)}\nসঞ্চয় স্থিতি: ${fmtMoney(dep-wd)}\nকর্জ: ${fmtMoney(loanGiven)}\nআদায়: ${fmtMoney(loanPaidAmt)}\nকর্জ বাকি: ${fmtMoney(due)}` +
         (myInvests.length ? `\nবিনিয়োগ: ${fmtMoney(invGiven)}\nবিনিয়োগে নিট লাভ/ক্ষতি: ${fmtSigned(invNetM)}\nবিনিয়োগের বর্তমান মূল্য: ${fmtMoney(invGiven + invNetM)}` : '') +
         `\nতারিখ: ${printed}`
       );
@@ -2192,7 +2391,7 @@
       area.innerHTML = header + `
         <div class="note-box" style="margin-bottom:14px;">
           <div style="font-size:18px; font-weight:700; color:#1f4f42; margin-bottom:4px;">সদস্য স্টেটমেন্ট: ${escapeHtml(m.name)}</div>
-          <div>মোবাইল: ${escapeHtml(m.phone || '-')} | পদবি: ${escapeHtml(m.role || 'সদস্য')} | অবস্থা: ${m.status==='active'?'সক্রিয়':'সাবেক'}</div>
+          <div>সদস্য আইডি: <span class="mono" style="font-weight:600">${escapeHtml(m.memberCode || '-')}</span> | মোবাইল: ${escapeHtml(m.phone || '-')} | পদবি: ${escapeHtml(m.role || 'সদস্য')} | অবস্থা: ${m.status==='active'?'সক্রিয়':'সাবেক'}</div>
           ${m.address ? `<div>ঠিকানা: ${escapeHtml(m.address)}</div>` : ''}
         </div>
         <div class="btn-row no-print" style="margin-top:0; margin-bottom:14px;">
@@ -2315,6 +2514,7 @@
       }
       // basic sanity: members must have id+name fields when present
       data.members = data.members.filter(m => m && typeof m === 'object').map(m => ({...m, id: m.id || uid(), name: String(m.name||'').trim() || 'সদস্য' }));
+      data.members.forEach(m => { if (!m.memberCode) m.memberCode = nextMemberCode(data.members); });
       return data;
     }
     function importData(event) {
@@ -2596,10 +2796,12 @@
 
         if (shouldApplyRemote) {
           const keepPin = db.meta && db.meta.pinHash ? db.meta.pinHash : '';
+          const keepAdmin = db.meta && db.meta.admin ? db.meta.admin : null;
           db = remote;
           db.meta = db.meta || {};
-          // keep local pin by default (device security) unless remote had one and local didn't
+          // keep local login credentials by default (device security) unless remote had them and local didn't
           if (keepPin && !db.meta.pinHash) db.meta.pinHash = keepPin;
+          if (keepAdmin && !db.meta.admin) db.meta.admin = keepAdmin;
           db.meta.lastCloudSyncAt = new Date().toISOString();
           storageSet(STORAGE_KEY, JSON.stringify(db));
           applyBranding();
@@ -2642,10 +2844,40 @@
       refreshRepayLoanSelect();
       refreshInvestReturnSelect();
       loadSettingsForm();
+      if (currentUser && currentUser.role === 'member') renderPortal();
     }
 
-    // PIN / LOCK
-    async function hashPin(pin) {
+    // AUTH / LOGIN (অ্যাডমিন ও সদস্য)
+    const SESSION_KEY = 'somiti_khata_session_v1';
+    let currentUser = null; // { role: 'admin' } অথবা { role: 'member', memberId }
+    let authTab = 'admin';
+
+    async function hashSecret(secret, salt) {
+      const text = 'somiti-khata-auth:' + (salt || '') + ':' + secret;
+      try {
+        if (window.crypto && crypto.subtle && window.isSecureContext) {
+          const data = new TextEncoder().encode(text);
+          const hash = await crypto.subtle.digest('SHA-256', data);
+          return 'sha256:' + Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+        }
+      } catch (e) {}
+      // Non-secure context fallback (local file). Better than plain text, but not cryptographically strong.
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return 'fallback:' + (h >>> 0).toString(16);
+    }
+    function makeSalt() {
+      try {
+        const arr = new Uint8Array(12);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+        else for (let i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256);
+        return Array.from(arr).map(b => b.toString(16).padStart(2,'0')).join('');
+      } catch (e) {
+        return Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+    }
+    // পুরনো পিন-লক ভার্সন থেকে মাইগ্রেশনের জন্য
+    async function legacyPinHash(pin) {
       const text = 'somiti-khata-pin:' + pin;
       try {
         if (window.crypto && crypto.subtle && window.isSecureContext) {
@@ -2654,67 +2886,420 @@
           return 'sha256:' + Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
         }
       } catch (e) {}
-      // Fallback for non-secure contexts (local file). Not cryptographically strong, but better than plain text.
       let h = 2166136261;
       for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
       return 'fallback:' + (h >>> 0).toString(16);
     }
-    function hasPin() {
-      return !!(db.meta && db.meta.pinHash);
+    function hasAdminAccount() { return !!(db.meta && db.meta.admin && db.meta.admin.hash); }
+    function hasLegacyPin() { return !!(db.meta && db.meta.pinHash); }
+
+    function saveSession() {
+      try { if (currentUser) localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser)); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
     }
-    function updateLockButton() {
-      const btn = document.getElementById('lockNowBtn');
-      if (btn) btn.style.display = hasPin() ? 'inline-block' : 'none';
+    function loadSession() {
+      try { const raw = localStorage.getItem(SESSION_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
     }
-    async function setPin() {
-      const p1 = document.getElementById('pinNew').value.trim();
-      const p2 = document.getElementById('pinConfirm').value.trim();
-      if (!/^\d{4,6}$/.test(p1)) return showMsg('pinMsg', 'পিন ৪ থেকে ৬ সংখ্যার হতে হবে।', 'error');
-      if (p1 !== p2) return showMsg('pinMsg', 'দুইটি পিন মিলছে না।', 'error');
-      db.meta = db.meta || {};
-      db.meta.pinHash = await hashPin(p1);
-      saveData();
-      document.getElementById('pinNew').value = '';
-      document.getElementById('pinConfirm').value = '';
-      updateLockButton();
-      showMsg('pinMsg', 'পিন চালু হয়েছে। পরেরবার খুললে পিন লাগবে।', 'success');
+    function authError(text) { showMsg('authMsg', text, 'error', true); }
+    function hideAuthMsg() { const el = document.getElementById('authMsg'); if (el) el.className = 'msg error'; }
+
+    function setAuthTab(tab) {
+      authTab = tab === 'member' ? 'member' : 'admin';
+      const ta = document.getElementById('authTabAdmin');
+      const tm = document.getElementById('authTabMember');
+      if (ta) ta.classList.toggle('active', authTab === 'admin');
+      if (tm) tm.classList.toggle('active', authTab === 'member');
+      const ap = document.getElementById('authAdminPane');
+      const mp = document.getElementById('authMemberPane');
+      if (ap) ap.style.display = authTab === 'admin' ? 'block' : 'none';
+      if (mp) mp.style.display = authTab === 'member' ? 'block' : 'none';
+      if (authTab === 'admin') { const p = document.getElementById('authPassword'); if (p) p.value = ''; }
+      else { const p = document.getElementById('authMemberPass'); if (p) p.value = ''; }
+      hideAuthMsg();
     }
-    function removePin() {
-      if (!hasPin()) return showMsg('pinMsg', 'কোনো পিন সেট করা নেই।', 'info');
-      const ok = confirm('পিন বন্ধ করলে অ্যাপ খোলার সময় পিন লাগবে না। চালিয়ে যাবেন?');
-      if (!ok) return;
-      db.meta.pinHash = '';
-      saveData();
-      updateLockButton();
-      showMsg('pinMsg', 'পিন বন্ধ করা হয়েছে।', 'success');
+
+    function refreshAuthUI() {
+      const setupBox = document.getElementById('authSetup');
+      const loginBox = document.getElementById('authLogin');
+      if (!setupBox || !loginBox) return;
+      const setupMode = !hasAdminAccount() && !hasLegacyPin();
+      const legacyMode = !hasAdminAccount() && hasLegacyPin();
+      setupBox.style.display = setupMode ? 'block' : 'none';
+      loginBox.style.display = setupMode ? 'none' : 'block';
+      const legacyBox = document.getElementById('authLegacyPinBox');
+      const credBox = document.getElementById('authCredBox');
+      if (legacyBox) legacyBox.style.display = legacyMode ? 'block' : 'none';
+      if (credBox) credBox.style.display = legacyMode ? 'none' : 'block';
+      const hasMemberLogins = db.members.some(m => m.passHash);
+      const hint = document.getElementById('authMemberHint');
+      if (hint) hint.textContent = hasMemberLogins
+        ? 'সদস্য আইডি ও পাসওয়ার্ড সমিতির অ্যাডমিনের কাছ থেকে নিন।'
+        : 'এখনো কোনো সদস্যের লগইন পাসওয়ার্ড সেট করা হয়নি। অ্যাডমিন সদস্য পেজ থেকে পাসওয়ার্ড সেট করলে এখানে লগইন করা যাবে।';
+      ['setupUsername','setupPass','setupPassConfirm','authUsername','authPassword','authPin','authMemberCode','authMemberPass'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      hideAuthMsg();
+      setAuthTab(authTab);
     }
-    function showLock() {
-      const overlay = document.getElementById('lockOverlay');
+
+    function showAuthOverlay() {
+      const overlay = document.getElementById('authOverlay');
+      if (!overlay) return;
       overlay.style.display = 'flex';
-      appUnlocked = false;
-      setTimeout(() => { const i = document.getElementById('unlockPin'); if(i) i.focus(); }, 100);
+      refreshAuthUI();
+      setTimeout(() => {
+        let ids;
+        if (!hasAdminAccount() && !hasLegacyPin()) ids = ['setupUsername'];
+        else if (authTab === 'member') ids = ['authMemberCode'];
+        else if (!hasAdminAccount() && hasLegacyPin()) ids = ['authPin'];
+        else ids = ['authUsername'];
+        ids.forEach(id => { const el = document.getElementById(id); if (el && el.offsetParent !== null) el.focus(); });
+      }, 80);
     }
-    function hideLock() {
-      document.getElementById('lockOverlay').style.display = 'none';
-      hideMsg('lockMsg');
-      document.getElementById('unlockPin').value = '';
-      appUnlocked = true;
+    function hideAuthOverlay() {
+      const overlay = document.getElementById('authOverlay');
+      if (overlay) overlay.style.display = 'none';
+      hideAuthMsg();
     }
-    async function unlockApp() {
-      const pin = document.getElementById('unlockPin').value.trim();
-      if (!pin) return showMsg('lockMsg', 'পিন দিন।', 'error', true);
-      const h = await hashPin(pin);
-      if (h === db.meta.pinHash) {
-        hideLock();
-      } else {
-        showMsg('lockMsg', 'ভুল পিন। আবার চেষ্টা করুন।', 'error', true);
-        document.getElementById('unlockPin').value = '';
-        document.getElementById('unlockPin').focus();
+
+    async function createAdminAccount(e) {
+      e.preventDefault();
+      const username = document.getElementById('setupUsername').value.trim();
+      const p1 = document.getElementById('setupPass').value;
+      const p2 = document.getElementById('setupPassConfirm').value;
+      if (username.length < 2) return authError('অ্যাডমিন ইউজারনেম কমপক্ষে ২ অক্ষরের দিন।');
+      if (p1.length < 4) return authError('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।');
+      if (p1 !== p2) return authError('দুইটি পাসওয়ার্ড মিলছে না।');
+      const salt = makeSalt();
+      db.meta = db.meta || {};
+      db.meta.admin = { username, salt, hash: await hashSecret(p1, salt) };
+      db.meta.pinHash = '';
+      currentUser = { role: 'admin' };
+      saveSession();
+      saveData();
+      afterLogin();
+      showMsg('globalMsg', 'অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে। সেটিংস পেজ থেকে পরে পাসওয়ার্ড বদলাতে পারবেন।', 'success');
+    }
+
+    async function adminLogin(e) {
+      e.preventDefault();
+      if (!db.meta) db.meta = {};
+      if (!hasAdminAccount() && hasLegacyPin()) {
+        const pin = document.getElementById('authPin').value.trim();
+        if (!pin) return authError('পিন দিন।');
+        const h = await legacyPinHash(pin);
+        if (h !== db.meta.pinHash) return authError('ভুল পিন। আবার চেষ্টা করুন।');
+        currentUser = { role: 'admin' };
+        saveSession();
+        afterLogin();
+        showMsg('globalMsg', 'পুরনো পিন দিয়ে অ্যাডমিন হিসেবে লগইন হয়েছে। সেটিংস পেজে গিয়ে ইউজারনেম ও পাসওয়ার্ড সেট করুন।', 'warn', true);
+        return;
+      }
+      const username = document.getElementById('authUsername').value.trim();
+      const pass = document.getElementById('authPassword').value;
+      if (!username || !pass) return authError('ইউজারনেম ও পাসওয়ার্ড দিন।');
+      const admin = db.meta.admin || {};
+      const h = await hashSecret(pass, admin.salt || '');
+      if (username.toLowerCase() !== String(admin.username || '').toLowerCase() || h !== admin.hash) {
+        return authError('ইউজারনেম বা পাসওয়ার্ড ভুল।');
+      }
+      currentUser = { role: 'admin' };
+      saveSession();
+      afterLogin();
+    }
+
+    async function memberLogin(e) {
+      e.preventDefault();
+      const code = cleanMemberCode(document.getElementById('authMemberCode').value);
+      const pass = document.getElementById('authMemberPass').value;
+      if (!code || !pass) return authError('সদস্য আইডি ও পাসওয়ার্ড দিন।');
+      const m = memberByCode(code);
+      if (!m || !m.passHash) return authError('সদস্য আইডি বা পাসওয়ার্ড ভুল। পাসওয়ার্ড সেট না থাকলে অ্যাডমিনের সাথে যোগাযোগ করুন।');
+      const h = await hashSecret(pass, m.passSalt || '');
+      if (h !== m.passHash) return authError('সদস্য আইডি বা পাসওয়ার্ড ভুল।');
+      currentUser = { role: 'member', memberId: m.id };
+      saveSession();
+      afterLogin();
+    }
+
+    function afterLogin() {
+      hideAuthOverlay();
+      applyRoleUI();
+      if (currentUser && currentUser.role === 'admin') showPage('dashboard');
+      else showPage('portal');
+    }
+
+    function logout() {
+      if (!currentUser) return;
+      if (!confirm('লগআউট করবেন?')) return;
+      currentUser = null;
+      saveSession();
+      applyRoleUI();
+      authTab = 'admin';
+      showAuthOverlay();
+    }
+
+    function applyRoleUI() {
+      const isAdmin = !!(currentUser && currentUser.role === 'admin');
+      const isMember = !!(currentUser && currentUser.role === 'member');
+      const nav = document.getElementById('nav');
+      if (nav) nav.style.display = isAdmin ? '' : 'none';
+      document.querySelectorAll('.admin-only').forEach(el => {
+        if (!isAdmin) { el.style.display = 'none'; return; }
+        if (el.id === 'installBtn') el.style.display = deferredInstallPrompt ? 'inline-block' : 'none';
+        else el.style.display = '';
+      });
+      const pill = document.getElementById('userPill');
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (pill) {
+        if (isAdmin) {
+          pill.style.display = '';
+          pill.textContent = 'অ্যাডমিন: ' + ((db.meta && db.meta.admin && db.meta.admin.username) || 'admin');
+        } else if (isMember) {
+          const m = memberById(currentUser.memberId);
+          pill.style.display = '';
+          pill.textContent = m ? `সদস্য: ${m.name} (${m.memberCode || '-'})` : 'সদস্য';
+        } else {
+          pill.style.display = 'none';
+          pill.textContent = '';
+        }
+      }
+      if (logoutBtn) logoutBtn.style.display = currentUser ? 'inline-block' : 'none';
+      if (!isAdmin) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active','print-active'));
+        if (isMember) {
+          const portal = document.getElementById('page-portal');
+          if (portal) portal.classList.add('active','print-active');
+        }
       }
     }
-    function lockApp() {
-      if (!hasPin()) return;
-      showLock();
+
+    async function saveAdminAccount() {
+      const username = document.getElementById('adminUsername').value.trim();
+      const p1 = document.getElementById('adminNewPass').value;
+      const p2 = document.getElementById('adminConfirmPass').value;
+      if (username.length < 2) return showMsg('adminCredMsg', 'অ্যাডমিন ইউজারনেম কমপক্ষে ২ অক্ষরের দিন।', 'error');
+      const admin = (db.meta && db.meta.admin) || {};
+      if (p1 || p2) {
+        if (p1.length < 4) return showMsg('adminCredMsg', 'পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+        if (p1 !== p2) return showMsg('adminCredMsg', 'দুইটি পাসওয়ার্ড মিলছে না।', 'error');
+        const salt = makeSalt();
+        admin.hash = await hashSecret(p1, salt);
+        admin.salt = salt;
+      } else if (!admin.hash) {
+        return showMsg('adminCredMsg', 'প্রথমবার অ্যাডমিন পাসওয়ার্ড সেট করা আবশ্যক।', 'error');
+      }
+      admin.username = username;
+      db.meta = db.meta || {};
+      db.meta.admin = admin;
+      db.meta.pinHash = '';
+      saveData();
+      loadAdminForm();
+      applyRoleUI();
+      showMsg('adminCredMsg', 'অ্যাডমিন লগইন তথ্য সংরক্ষিত হয়েছে।', 'success');
+    }
+
+    async function changeMyPassword(e) {
+      e.preventDefault();
+      if (!currentUser || currentUser.role !== 'member') return;
+      const m = memberById(currentUser.memberId);
+      if (!m) return showMsg('selfPassMsg', 'সদস্য পাওয়া যায়নি।', 'error');
+      const cur = document.getElementById('selfPassCurrent').value;
+      const p1 = document.getElementById('selfPassNew').value;
+      const p2 = document.getElementById('selfPassConfirm').value;
+      if (!cur) return showMsg('selfPassMsg', 'বর্তমান পাসওয়ার্ড দিন।', 'error');
+      const curHash = await hashSecret(cur, m.passSalt || '');
+      if (curHash !== m.passHash) return showMsg('selfPassMsg', 'বর্তমান পাসওয়ার্ড ভুল।', 'error');
+      if (p1.length < 4) return showMsg('selfPassMsg', 'নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+      if (p1 !== p2) return showMsg('selfPassMsg', 'নতুন দুইটি পাসওয়ার্ড মিলছে না।', 'error');
+      const salt = makeSalt();
+      m.passSalt = salt;
+      m.passHash = await hashSecret(p1, salt);
+      saveData();
+      document.getElementById('selfPassForm').reset();
+      showMsg('selfPassMsg', 'পাসওয়ার্ড পরিবর্তন হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করবেন।', 'success');
+    }
+
+    function migrateData() {
+      let changed = false;
+      if (ensureMemberCodes()) changed = true;
+      db.meta = db.meta || {};
+      if (!('admin' in db.meta)) { db.meta.admin = null; changed = true; }
+      if (changed) {
+        db.meta.updatedAt = new Date().toISOString();
+        storageSet(STORAGE_KEY, JSON.stringify(db));
+      }
+    }
+
+    // MEMBER PORTAL (সদস্যের নিজের হিসাব)
+    function renderPortal() {
+      const area = document.getElementById('portalArea');
+      if (!area) return;
+      if (!currentUser || currentUser.role !== 'member') { area.innerHTML = ''; return; }
+      const m = memberById(currentUser.memberId);
+      if (!m) {
+        area.innerHTML = '<div class="card"><div class="empty">সদস্য পাওয়া যায়নি।</div></div>';
+        return;
+      }
+      const org = db.settings.orgName || 'সমিতি খাতা';
+      const savings = db.savings.filter(s => s.memberId === m.id).sort((a,b) => (b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
+      const dep = savings.filter(s => s.type === 'deposit').reduce((a,b)=>a+Number(b.amount),0);
+      const wd = savings.filter(s => s.type === 'withdraw').reduce((a,b)=>a+Number(b.amount),0);
+      const loans = db.loans.filter(l => l.memberId === m.id).sort((a,b) => b.date.localeCompare(a.date));
+      const loanGiven = loans.reduce((a,b)=>a+Number(b.amount),0);
+      const loanPaidAmt = db.repayments.filter(r => r.memberId === m.id).reduce((a,b)=>a+Number(b.amount),0);
+      const due = Math.max(0, loanGiven - loanPaidAmt);
+      const myInvests = db.investments.filter(i => i.memberId === m.id);
+      const invGiven = myInvests.reduce((a,b)=>a+Number(b.amount),0);
+      const invNet = myInvests.reduce((a,i)=>a+investSummary(i).net,0);
+      const invValue = invGiven + invNet;
+      const printed = new Date().toLocaleDateString('bn-BD', { year:'numeric', month:'long', day:'numeric' });
+      const waText = encodeURIComponent(
+        `${org}\nআমার হিসাব\nনাম: ${m.name}\nসদস্য আইডি: ${m.memberCode || '-'}\nসঞ্চয় জমা: ${fmtMoney(dep)}\nউত্তোলন: ${fmtMoney(wd)}\nসঞ্চয় স্থিতি: ${fmtMoney(dep-wd)}\nকর্জ: ${fmtMoney(loanGiven)}\nআদায়: ${fmtMoney(loanPaidAmt)}\nকর্জ বাকি: ${fmtMoney(due)}` +
+        (myInvests.length ? `\nবিনিয়োগ: ${fmtMoney(invGiven)}\nবিনিয়োগে নিট লাভ/ক্ষতি: ${fmtSigned(invNet)}\nবিনিয়োগের বর্তমান মূল্য: ${fmtMoney(invValue)}` : '') +
+        `\nতারিখ: ${printed}`
+      );
+      const myReturns = db.investmentReturns.filter(r => myInvests.some(i => i.id === r.investmentId))
+        .sort((a,b) => (b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
+
+      area.innerHTML = `
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header">
+            <div>
+              <h2 style="margin-bottom:4px;">আমার হিসাব — ${escapeHtml(m.name)}</h2>
+              <div class="muted">${escapeHtml(org)} · সদস্য আইডি: <span class="mono" style="font-weight:600">${escapeHtml(m.memberCode || '-')}</span>${m.phone ? ' · মোবাইল: ' + escapeHtml(m.phone) : ''} · পদবি: ${escapeHtml(m.role || 'সদস্য')}</div>
+            </div>
+            <div class="btn-row no-print" style="margin:0;">
+              <button class="btn secondary small" onclick="window.print()">প্রিন্ট / PDF</button>
+              <a class="btn small" style="text-decoration:none;display:inline-block;background:#25a56a" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">WhatsApp শেয়ার</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid stats" style="margin-bottom:16px;">
+          <div class="stat green"><div class="label">সঞ্চয় স্থিতি</div><div class="value mono">${fmtMoney(dep - wd)}</div><div class="sub">জমা ${fmtMoney(dep)} · উত্তোলন ${fmtMoney(wd)}</div></div>
+          <div class="stat ${due>0?'red':'green'}"><div class="label">কর্জ বাকি</div><div class="value mono">${fmtMoney(due)}</div><div class="sub">কর্জ ${fmtMoney(loanGiven)} · আদায় ${fmtMoney(loanPaidAmt)}</div></div>
+          <div class="stat"><div class="label">বিনিয়োগ (আমার পক্ষে)</div><div class="value mono">${fmtMoney(invGiven)}</div><div class="sub">নিট লাভ/ক্ষতি ${fmtSigned(invNet)} · বর্তমান মূল্য ${fmtMoney(invValue)}</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><h2>সঞ্চয়ের লেনদেন</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>তারিখ</th><th>ধরন</th><th>পরিমাণ</th><th>মাধ্যম</th><th>নোট</th></tr></thead>
+              <tbody>
+                ${savings.length ? savings.map(s => `
+                  <tr>
+                    <td class="mono">${fmtDate(s.date)}</td>
+                    <td>${s.type === 'deposit' ? '<span class="badge green">জমা</span>' : '<span class="badge orange">উত্তোলন</span>'}</td>
+                    <td class="mono" style="font-weight:600;color:${s.type==='deposit'?'#1f7a5b':'#b07a12'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
+                    <td>${escapeHtml(s.method || '-')}</td>
+                    <td>${escapeHtml(s.note || '-')}</td>
+                  </tr>`).join('') : '<tr><td colspan="5" class="empty">কোনো সঞ্চয় লেনদেন নেই।</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><h2>কর্জ ও কিস্তি</h2></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>তারিখ</th><th>বিবরণ</th><th>কর্জ</th><th>আদায়</th><th>বাকি</th></tr></thead>
+              <tbody>
+                ${loans.length ? loans.map(l => {
+                  const paid = loanPaid(l.id);
+                  const ld = loanDue(l);
+                  return `
+                    <tr>
+                      <td class="mono">${fmtDate(l.date)}</td>
+                      <td>কর্জ বিতরণ ${l.note ? '— '+escapeHtml(l.note) : ''}<div class="muted" style="font-size:12px;">কিস্তি: ${fmtMoney(l.installment)}</div></td>
+                      <td class="mono">${fmtMoney(l.amount)}</td>
+                      <td class="mono good-text">${fmtMoney(paid)}</td>
+                      <td class="mono ${ld>0?'danger-text':''}" style="font-weight:700">${fmtMoney(ld)}</td>
+                    </tr>
+                    ${db.repayments.filter(r => r.loanId === l.id).sort((a,b)=>a.date.localeCompare(b.date)).map(r => `
+                      <tr style="background:#fbfefd;">
+                        <td class="mono" style="padding-left:18px;">${fmtDate(r.date)}</td>
+                        <td style="padding-left:18px; color:#607a74;">↳ কিস্তি আদায় ${r.note ? '— '+escapeHtml(r.note) : ''}</td>
+                        <td></td>
+                        <td class="mono good-text">${fmtMoney(r.amount)}</td>
+                        <td></td>
+                      </tr>`).join('')}
+                  `;
+                }).join('') : '<tr><td colspan="5" class="empty">কোনো কর্জ নেই।</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        ${myInvests.length ? `
+        <div class="card" style="margin-bottom:14px;">
+          <div class="card-header"><h2>বিনিয়োগ ও লাভ/ক্ষতি</h2></div>
+          <div class="table-wrap" style="margin-bottom:12px;">
+            <table>
+              <thead><tr><th>তারিখ</th><th>নাম</th><th>ধরন</th><th>বিনিয়োগ</th><th>লাভ</th><th>ক্ষতি</th><th>নিট লাভ/ক্ষতি</th><th>বর্তমান মূল্য</th></tr></thead>
+              <tbody>
+                ${myInvests.map(i => {
+                  const s = investSummary(i);
+                  const netCls = s.net > 0 ? 'good-text' : (s.net < 0 ? 'danger-text' : '');
+                  return `
+                    <tr>
+                      <td class="mono">${fmtDate(i.date)}</td>
+                      <td style="font-weight:600">${escapeHtml(i.name)}</td>
+                      <td>${escapeHtml(i.category || '-')}</td>
+                      <td class="mono">${fmtMoney(s.invested)}</td>
+                      <td class="mono good-text">${fmtMoney(s.profit)}</td>
+                      <td class="mono danger-text">${fmtMoney(s.loss)}</td>
+                      <td class="mono ${netCls}" style="font-weight:700">${fmtSigned(s.net)}</td>
+                      <td class="mono" style="font-weight:600">${fmtMoney(s.value)}</td>
+                    </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <h3 style="font-size:15px; margin:0 0 8px;">লাভ/ক্ষতির এন্ট্রি</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>তারিখ</th><th>বিনিয়োগ</th><th>ধরন</th><th>পরিমাণ</th><th>নোট</th></tr></thead>
+              <tbody>
+                ${myReturns.length ? myReturns.map(r => `
+                  <tr>
+                    <td class="mono">${fmtDate(r.date)}</td>
+                    <td>${escapeHtml(investName(r.investmentId))}</td>
+                    <td>${r.type === 'profit' ? '<span class="badge green">লাভ</span>' : '<span class="badge red">ক্ষতি</span>'}</td>
+                    <td class="mono ${r.type==='profit'?'good-text':'danger-text'}" style="font-weight:600">${r.type==='profit'?'+':'-'} ${fmtMoney(r.amount)}</td>
+                    <td>${escapeHtml(r.note || '-')}</td>
+                  </tr>`).join('') : '<tr><td colspan="5" class="empty">কোনো লাভ/ক্ষতি এন্ট্রি নেই।</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>` : ''}
+
+        <div class="card no-print">
+          <div class="card-header"><h2>পাসওয়ার্ড পরিবর্তন</h2></div>
+          <div id="selfPassMsg" class="msg"></div>
+          <form id="selfPassForm" onsubmit="changeMyPassword(event)">
+            <div class="form-grid">
+              <div class="field">
+                <label for="selfPassCurrent">বর্তমান পাসওয়ার্ড *</label>
+                <input id="selfPassCurrent" type="password" autocomplete="current-password" required />
+              </div>
+              <div class="field">
+                <label for="selfPassNew">নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *</label>
+                <input id="selfPassNew" type="password" autocomplete="new-password" required />
+              </div>
+              <div class="field">
+                <label for="selfPassConfirm">নতুন পাসওয়ার্ড নিশ্চিত করুন *</label>
+                <input id="selfPassConfirm" type="password" autocomplete="new-password" required />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn">পাসওয়ার্ড পরিবর্তন</button>
+            </div>
+          </form>
+        </div>
+      `;
     }
 
     // PWA install
@@ -2722,7 +3307,7 @@
       e.preventDefault();
       deferredInstallPrompt = e;
       const btn = document.getElementById('installBtn');
-      if (btn) btn.style.display = 'inline-block';
+      if (btn && currentUser && currentUser.role === 'admin') btn.style.display = 'inline-block';
     });
     async function installApp() {
       if (!deferredInstallPrompt) {
@@ -2754,16 +3339,25 @@
       document.getElementById('todayPill').textContent = 'আজ: ' + new Date().toLocaleDateString('bn-BD', {year:'numeric', month:'long', day:'numeric'});
       setDefaultDates();
       applyBranding();
+      migrateData();
       refreshMemberSelects();
       renderAll();
       refreshBackupReminder();
-      updateLockButton();
       registerSW();
       initCloud();
-      if (hasPin()) {
-        showLock();
+      // লগইন সেশন পুনরুদ্ধার
+      const savedSession = loadSession();
+      if (savedSession && savedSession.role === 'admin' && (hasAdminAccount() || hasLegacyPin())) {
+        currentUser = { role: 'admin' };
+        afterLogin();
+      } else if (savedSession && savedSession.role === 'member') {
+        const sm = memberById(savedSession.memberId);
+        if (sm && sm.passHash) { currentUser = { role: 'member', memberId: sm.id }; afterLogin(); }
+        else { currentUser = null; applyRoleUI(); showAuthOverlay(); }
       } else {
-        appUnlocked = true;
+        currentUser = null;
+        applyRoleUI();
+        showAuthOverlay();
       }
       // sensible default for repay amount when loan changes
       document.getElementById('repayLoan').addEventListener('change', () => {

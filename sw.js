@@ -1,4 +1,4 @@
-const CACHE_NAME = 'somiti-khata-v4';
+const CACHE_NAME = 'somiti-khata-v5';
 const ASSETS = [
   './',
   './index.html',
