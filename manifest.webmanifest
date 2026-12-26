@@ -1,0 +1,19 @@
+{
+  "name": "সমিতি খাতা",
+  "short_name": "সমিতি খাতা",
+  "description": "সমিতি, সঞ্চয় ও কর্জ হিসাবের সহজ বাংলা ডিজিটাল খাতা",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#1f8f6a",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
