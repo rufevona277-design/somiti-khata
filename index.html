@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1f8f6a" />
+  <meta name="theme-color" content="#0b1310" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="manifest.webmanifest" />
@@ -14,19 +14,27 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f7f5;
-      --card: #ffffff;
-      --ink: #1f2d2a;
-      --muted: #6b7c78;
-      --line: #dbe6e2;
-      --primary: #1f8f6a;
-      --primary-dark: #167357;
-      --primary-soft: #e8f6f1;
-      --danger: #d95c5c;
-      --danger-soft: #fdeeee;
-      --warn: #d89b2b;
-      --warn-soft: #fff8e8;
-      --shadow: 0 6px 20px rgba(31, 45, 42, 0.06);
+      color-scheme: dark;
+      --bg: #0b1310;
+      --card: #131d19;
+      --surface: #18241f;
+      --field: #0f1815;
+      --ink: #e4efe9;
+      --ink-strong: #f2faf6;
+      --muted: #8fa79f;
+      --line: #26352f;
+      --line-strong: #34463e;
+      --primary: #2aa57b;
+      --primary-dark: #1e8462;
+      --primary-bright: #52d3a6;
+      --primary-soft: #15352a;
+      --danger: #e06666;
+      --danger-soft: #3a1e1e;
+      --danger-text: #ef8b8b;
+      --warn: #e2a83a;
+      --warn-soft: #332810;
+      --warn-text: #e8b64e;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
       --radius: 14px;
     }
     * { box-sizing: border-box; }
@@ -71,7 +79,7 @@
       margin: 0;
       font-size: 28px;
       line-height: 1.1;
-      color: #175f49;
+      color: #8ee0c0;
     }
     .brand p {
       margin: 4px 0 0;
@@ -85,7 +93,7 @@
       align-items: center;
     }
     .pill {
-      background: #fff;
+      background: var(--card);
       border: 1px solid var(--line);
       padding: 8px 12px;
       border-radius: 999px;
@@ -99,15 +107,15 @@
       margin: 10px 0 18px;
       position: sticky;
       top: 0;
-      background: rgba(244,247,245,0.92);
+      background: rgba(11, 19, 16, 0.92);
       backdrop-filter: blur(6px);
       padding: 8px 0;
       z-index: 5;
     }
     .nav button {
       border: 1px solid var(--line);
-      background: #fff;
-      color: #35514a;
+      background: var(--card);
+      color: #b9cfc7;
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 14px;
@@ -141,11 +149,11 @@
       box-shadow: var(--shadow);
     }
     .stat .label { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
-    .stat .value { font-size: 26px; font-weight: 700; color: #183c33; }
+    .stat .value { font-size: 26px; font-weight: 700; color: var(--ink-strong); }
     .stat .sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
-    .stat.green .value { color: var(--primary-dark); }
-    .stat.red .value { color: #c44f4f; }
-    .stat.orange .value { color: #b87910; }
+    .stat.green .value { color: var(--primary-bright); }
+    .stat.red .value { color: var(--danger-text); }
+    .stat.orange .value { color: var(--warn-text); }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -156,7 +164,7 @@
     .card h2, .card h3 {
       margin: 0 0 12px;
       font-size: 18px;
-      color: #20463d;
+      color: #cfe9df;
     }
     .card-header {
       display: flex;
@@ -177,21 +185,23 @@
     }
     .field { display: flex; flex-direction: column; gap: 5px; }
     .field.full { grid-column: 1 / -1; }
-    label { font-size: 13px; color: #3f5a54; font-weight: 600; }
+    label { font-size: 13px; color: #a9c2ba; font-weight: 600; }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border: 1px solid #ccdad5;
+      border: 1px solid #2c4038;
       border-radius: 10px;
       font: inherit;
       font-size: 14px;
-      background: #fff;
+      background: var(--field);
       color: var(--ink);
     }
+    input::placeholder, textarea::placeholder { color: #6f8880; }
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid #cfe9df;
-      border-color: #7fc3a9;
+      outline: 2px solid rgba(63, 191, 144, 0.35);
+      border-color: #3fae85;
     }
+    select option { background: var(--card); color: var(--ink); }
     textarea { min-height: 72px; resize: vertical; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     button.btn, .btn {
@@ -207,12 +217,12 @@
     }
     button.btn:hover { background: var(--primary-dark); }
     button.btn.secondary {
-      background: #eef4f2;
-      color: #2f4d46;
-      border: 1px solid #d5e3de;
+      background: #1d2c27;
+      color: #c7dcd5;
+      border: 1px solid #2e423b;
     }
-    button.btn.danger { background: #e46a6a; }
-    button.btn.warn { background: #e2a83a; }
+    button.btn.danger { background: #d95c5c; }
+    button.btn.warn { background: #d99b2b; }
     button.btn.small { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
     .table-wrap { overflow-x: auto; }
     table {
@@ -222,18 +232,18 @@
     }
     th, td {
       padding: 10px 8px;
-      border-bottom: 1px solid #e6eeeb;
+      border-bottom: 1px solid var(--line);
       text-align: left;
       vertical-align: top;
     }
     th {
       font-size: 12px;
-      color: #56706a;
+      color: #93aca5;
       text-transform: none;
-      background: #f8fbfa;
+      background: var(--surface);
       white-space: nowrap;
     }
-    tr:hover td { background: #fbfefd; }
+    tr:hover td { background: var(--surface); }
     .muted { color: var(--muted); }
     .badge {
       display: inline-block;
@@ -243,10 +253,10 @@
       font-weight: 600;
       white-space: nowrap;
     }
-    .badge.green { background: #e7f6f0; color: #1f7a5b; }
-    .badge.red { background: #fdeeee; color: #c45252; }
-    .badge.gray { background: #f0f3f2; color: #61726e; }
-    .badge.orange { background: #fff5dd; color: #b07a12; }
+    .badge.green { background: #173a2d; color: #62d5aa; }
+    .badge.red { background: #3a2020; color: #ef8b8b; }
+    .badge.gray { background: #232f2b; color: #9db0aa; }
+    .badge.orange { background: #3a2e12; color: #e8b64e; }
     .msg {
       padding: 10px 12px;
       border-radius: 10px;
@@ -255,10 +265,10 @@
       display: none;
     }
     .msg.show { display: block; }
-    .msg.success { background: #eaf7f2; color: #1f6f56; border: 1px solid #cde8dc; }
-    .msg.error { background: #fdeeee; color: #b94f4f; border: 1px solid #f2d3d3; }
-    .msg.info { background: #f3f7f6; color: #4a625d; border: 1px solid #dde8e4; }
-    .msg.warn { background: #fff8e8; color: #9a6b06; border: 1px solid #f1e2b8; }
+    .msg.success { background: #143126; color: #6fdcb2; border: 1px solid #1f5440; }
+    .msg.error { background: #351c1c; color: #f08d8d; border: 1px solid #5a2d2d; }
+    .msg.info { background: #1a2622; color: #a8bdb6; border: 1px solid #2b3d37; }
+    .msg.warn { background: #332810; color: #e8b64e; border: 1px solid #5a4720; }
     .empty {
       padding: 20px 10px;
       text-align: center;
@@ -276,12 +286,12 @@
       max-width: 280px;
     }
     .note-box {
-      background: #f8fbfa;
-      border: 1px solid #e3ece9;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 10px;
       padding: 12px;
       font-size: 13px;
-      color: #526662;
+      color: #a3b9b2;
     }
     .toolbar {
       display: flex;
@@ -297,15 +307,15 @@
       flex-wrap: wrap;
       font-size: 14px;
       margin: 8px 0 0;
-      color: #425a55;
+      color: #a9c0b9;
     }
-    .kpi-line strong { color: #1c3f37; }
-    .danger-text { color: #c44f4f; }
-    .good-text { color: #1f7a5b; }
+    .kpi-line strong { color: #dff1ea; }
+    .danger-text { color: var(--danger-text); }
+    .good-text { color: var(--primary-bright); }
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(24, 35, 33, 0.35);
+      background: rgba(0, 0, 0, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -314,18 +324,18 @@
     }
     .modal.show { display: flex; }
     .modal-card {
-      background: #fff;
+      background: var(--card);
       border-radius: 16px;
       max-width: 560px;
       width: 100%;
       padding: 18px;
       border: 1px solid var(--line);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
       max-height: 90vh;
       overflow: auto;
     }
-    .modal-card h3 { margin: 0 0 10px; color: #20463d; }
-    .modal-card p { margin: 0 0 14px; color: #4f6460; }
+    .modal-card h3 { margin: 0 0 10px; color: #cfe9df; }
+    .modal-card p { margin: 0 0 14px; color: #a8bdb6; }
     .mono { font-variant-numeric: tabular-nums; }
     .footer-note {
       margin-top: 18px;
@@ -346,9 +356,36 @@
       .search { max-width: 100%; width: 100%; }
     }
     @media print {
-      body { background: #fff; }
+      :root {
+        color-scheme: light;
+        --bg: #fff;
+        --card: #fff;
+        --surface: #fff;
+        --field: #fff;
+        --ink: #111;
+        --ink-strong: #111;
+        --muted: #555;
+        --line: #ccc;
+        --primary-bright: #1f7a5b;
+        --danger-text: #b33;
+        --warn-text: #8a5a00;
+        --shadow: none;
+      }
+      body { background: #fff !important; color: #111 !important; }
       .nav, .top-actions, .no-print, .btn-row button, .modal { display: none !important; }
-      .card, .stat { box-shadow: none; }
+      .card, .stat, .modal-card, .note-box {
+        background: #fff !important;
+        color: #111 !important;
+        border-color: #ccc !important;
+        box-shadow: none !important;
+      }
+      .card h2, .card h3, .stat .value, .stat .label, .stat .sub,
+      .kpi-line, .kpi-line strong, .modal-card h3, .modal-card p,
+      .page.print-active, .page.print-active * {
+        color: #111 !important;
+      }
+      th { background: #f3f3f3 !important; color: #111 !important; }
+      td { border-color: #ccc !important; }
       .page { display: none !important; }
       .page.print-active { display: block !important; }
       .app { max-width: 100%; padding: 0; }
@@ -1041,7 +1078,7 @@
             <strong>ব্যাকআপ অবস্থা:</strong> <span id="lastBackupText">এখনো কোনো ব্যাকআপ নেওয়া হয়নি।</span>
           </div>
 
-          <hr style="border:none;border-top:1px solid #e6eeeb; margin:16px 0;">
+          <hr style="border:none;border-top:1px solid var(--line); margin:16px 0;">
 
           <h3 style="margin-top:0;">অ্যাডমিন লগইন</h3>
           <div id="adminCredMsg" class="msg"></div>
@@ -1126,7 +1163,7 @@
   </div>
 
   <!-- Auth / login overlay -->
-  <div class="modal" id="authOverlay" style="display:none; z-index:100; background: rgba(24,35,33,0.55);">
+  <div class="modal" id="authOverlay" style="display:none; z-index:100; background: rgba(0,0,0,0.7);">
     <div class="modal-card" style="max-width:460px;">
       <div style="text-align:center; margin-bottom:10px;">
         <div class="logo" style="margin:0 auto 10px;">৳</div>
@@ -1698,7 +1735,7 @@
           <td>${escapeHtml(memberName(s.memberId))}</td>
           <td>${s.type === 'deposit' ? '<span class="badge green">জমা</span>' : '<span class="badge orange">উত্তোলন</span>'}</td>
           <td>${escapeHtml(s.method || '-')}</td>
-          <td class="mono" style="font-weight:600; color:${s.type==='deposit'?'#1f7a5b':'#b07a12'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
+          <td class="mono" style="font-weight:600; color:${s.type==='deposit'?'#58d3a5':'#e8b64e'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
           <td>${escapeHtml(s.note || '-')}</td>
           <td class="no-print"><button class="btn danger small" onclick="deleteSaving('${s.id}')">মুছুন</button></td>
         </tr>
@@ -2009,7 +2046,7 @@
       document.getElementById('invSumLoss').textContent = fmtMoney(totals.loss);
       const netEl = document.getElementById('invSumNet');
       netEl.textContent = fmtSigned(totals.net);
-      netEl.style.color = totals.net < 0 ? '#c45252' : '#1f7a5b';
+      netEl.style.color = totals.net < 0 ? '#ef8b8b' : '#58d3a5';
       document.getElementById('invSumValue').textContent = fmtMoney(totals.value);
 
       let list = [...db.investments].sort((a,b) => (b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
@@ -2129,7 +2166,7 @@
             <td>${escapeHtml(t.note || '-')}</td>
             <td>${escapeHtml(t.method || '-')}</td>
             <td>${t.type === 'income' ? '<span class="badge green">আয়</span>' : '<span class="badge red">ব্যয়</span>'}</td>
-            <td class="mono" style="font-weight:600; color:${t.type==='income'?'#1f7a5b':'#c45252'}">${t.type==='income'?'+':'-'} ${fmtMoney(t.amount)}</td>
+            <td class="mono" style="font-weight:600; color:${t.type==='income'?'#58d3a5':'#ef8b8b'}">${t.type==='income'?'+':'-'} ${fmtMoney(t.amount)}</td>
             <td class="no-print"><button class="btn danger small" onclick="deleteTx('${t.id}')">মুছুন</button></td>
           </tr>
         `).join('');
@@ -2141,7 +2178,7 @@
       const net = income - expense;
       const netEl = document.getElementById('txSumNet');
       netEl.textContent = fmtMoney(net);
-      netEl.style.color = net >= 0 ? '#1f7a5b' : '#c45252';
+      netEl.style.color = net >= 0 ? '#58d3a5' : '#ef8b8b';
     }
     // DASHBOARD
     function calcTotals() {
@@ -2178,7 +2215,7 @@
         invEl.textContent = fmtMoney(t.totalInvested);
         const invSub = document.getElementById('statInvestSub');
         invSub.textContent = `লাভ ${fmtMoney(t.invProfit)} · ক্ষতি ${fmtMoney(t.invLoss)} · নিট ${fmtSigned(t.invNet)}`;
-        invSub.style.color = t.invNet < 0 ? '#c45252' : '#1f7a5b';
+        invSub.style.color = t.invNet < 0 ? '#ef8b8b' : '#58d3a5';
       }
       document.getElementById('statBalance').textContent = fmtMoney(t.balance);
       document.getElementById('statMembers').textContent = `${t.active} জন সক্রিয় সদস্য (মোট ${db.members.length})`;
@@ -2190,42 +2227,42 @@
         desc: `${memberName(s.memberId)} — সঞ্চয় ${s.type==='deposit'?'জমা':'উত্তোলন'}`,
         type: s.type==='deposit' ? 'জমা' : 'উত্তোলন',
         amount: (s.type==='deposit'?'+':'-') + ' ' + fmtMoney(s.amount),
-        color: s.type==='deposit'?'#1f7a5b':'#b07a12'
+        color: s.type==='deposit'?'#58d3a5':'#e8b64e'
       }));
       db.loans.forEach(l => combined.push({
         date: l.date, createdAt: l.createdAt || '',
         desc: `${memberName(l.memberId)} — কর্জ বিতরণ`,
         type: 'কর্জ',
         amount: '- ' + fmtMoney(l.amount),
-        color: '#c45252'
+        color: '#ef8b8b'
       }));
       db.repayments.forEach(r => combined.push({
         date: r.date, createdAt: r.createdAt || '',
         desc: `${memberName(r.memberId)} — কিস্তি আদায়`,
         type: 'আদায়',
         amount: '+ ' + fmtMoney(r.amount),
-        color: '#1f7a5b'
+        color: '#58d3a5'
       }));
       db.transactions.forEach(t => combined.push({
         date: t.date, createdAt: t.createdAt || '',
         desc: `${t.category || (t.type==='income'?'আয়':'ব্যয়')}${t.note ? ' — '+t.note : ''}`,
         type: t.type==='income'?'আয়':'ব্যয়',
         amount: (t.type==='income'?'+':'-') + ' ' + fmtMoney(t.amount),
-        color: t.type==='income'?'#1f7a5b':'#c45252'
+        color: t.type==='income'?'#58d3a5':'#ef8b8b'
       }));
       db.investments.forEach(i => combined.push({
         date: i.date, createdAt: i.createdAt || '',
         desc: `${i.name} — বিনিয়োগ`,
         type: 'বিনিয়োগ',
         amount: '- ' + fmtMoney(i.amount),
-        color: '#c45252'
+        color: '#ef8b8b'
       }));
       db.investmentReturns.forEach(r => combined.push({
         date: r.date, createdAt: r.createdAt || '',
         desc: `${investName(r.investmentId)} — বিনিয়োগে ${r.type==='profit'?'লাভ':'ক্ষতি'}${r.note ? ' — '+r.note : ''}`,
         type: r.type==='profit'?'লাভ':'ক্ষতি',
         amount: (r.type==='profit'?'+':'-') + ' ' + fmtMoney(r.amount),
-        color: r.type==='profit'?'#1f7a5b':'#c45252'
+        color: r.type==='profit'?'#58d3a5':'#ef8b8b'
       }));
       combined.sort((a,b)=> (b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
       const recent = combined.slice(0, 8);
@@ -2264,8 +2301,8 @@
       const printed = now.toLocaleDateString('bn-BD', { year:'numeric', month:'long', day:'numeric' });
 
       let header = `
-        <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid #e3ece9;">
-          <div style="font-size:22px; font-weight:700; color:#1a5a46;">${escapeHtml(org)}</div>
+        <div style="margin-bottom:14px; padding-bottom:12px; border-bottom:1px solid var(--line);">
+          <div style="font-size:22px; font-weight:700; color:#8ee0c0;">${escapeHtml(org)}</div>
           <div class="muted">${escapeHtml(orgType)}${db.settings.orgAddress ? ' · ' + escapeHtml(db.settings.orgAddress) : ''}${db.settings.orgPhone ? ' · ' + escapeHtml(db.settings.orgPhone) : ''}</div>
           <div class="muted" style="font-size:12px; margin-top:4px;">রিপোর্টের তারিখ: ${escapeHtml(printed)}</div>
         </div>
@@ -2287,7 +2324,7 @@
             <div class="stat green"><div class="label">মোট সঞ্চয় স্থিতি</div><div class="value mono">${fmtMoney(t.totalSavings)}</div></div>
             <div class="stat orange"><div class="label">কর্জ বাকি</div><div class="value mono">${fmtMoney(t.totalLoanDue)}</div></div>
             <div class="stat"><div class="label">মোট আয়</div><div class="value mono">${fmtMoney(t.income)}</div></div>
-            <div class="stat"><div class="label">মোট ব্যয়</div><div class="value mono" style="color:#c45252">${fmtMoney(t.expense)}</div></div>
+            <div class="stat"><div class="label">মোট ব্যয়</div><div class="value mono" style="color:var(--danger-text)">${fmtMoney(t.expense)}</div></div>
             <div class="stat"><div class="label">মোট বিনিয়োগ</div><div class="value mono">${fmtMoney(t.totalInvested)}</div><div class="sub">লাভ ${fmtMoney(t.invProfit)} · ক্ষতি ${fmtMoney(t.invLoss)} · নিট ${fmtSigned(t.invNet)}</div></div>
           </div>
           <div class="note-box" style="margin-bottom:14px;">
@@ -2390,7 +2427,7 @@
 
       area.innerHTML = header + `
         <div class="note-box" style="margin-bottom:14px;">
-          <div style="font-size:18px; font-weight:700; color:#1f4f42; margin-bottom:4px;">সদস্য স্টেটমেন্ট: ${escapeHtml(m.name)}</div>
+          <div style="font-size:18px; font-weight:700; color:#cfe9df; margin-bottom:4px;">সদস্য স্টেটমেন্ট: ${escapeHtml(m.name)}</div>
           <div>সদস্য আইডি: <span class="mono" style="font-weight:600">${escapeHtml(m.memberCode || '-')}</span> | মোবাইল: ${escapeHtml(m.phone || '-')} | পদবি: ${escapeHtml(m.role || 'সদস্য')} | অবস্থা: ${m.status==='active'?'সক্রিয়':'সাবেক'}</div>
           ${m.address ? `<div>ঠিকানা: ${escapeHtml(m.address)}</div>` : ''}
         </div>
@@ -2412,7 +2449,7 @@
                 <tr>
                   <td class="mono">${fmtDate(s.date)}</td>
                   <td>${s.type==='deposit'?'<span class="badge green">জমা</span>':'<span class="badge orange">উত্তোলন</span>'}</td>
-                  <td class="mono" style="font-weight:600;color:${s.type==='deposit'?'#1f7a5b':'#b07a12'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
+                  <td class="mono" style="font-weight:600;color:${s.type==='deposit'?'#58d3a5':'#e8b64e'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
                   <td>${escapeHtml(s.method||'-')}</td>
                   <td>${escapeHtml(s.note||'-')}</td>
                 </tr>
@@ -2438,9 +2475,9 @@
                     <td class="mono ${ld>0?'danger-text':''}" style="font-weight:700">${fmtMoney(ld)}</td>
                   </tr>
                   ${db.repayments.filter(r=>r.loanId===l.id).sort((a,b)=>a.date.localeCompare(b.date)).map(r => `
-                    <tr style="background:#fbfefd;">
+                    <tr style="background:#18261f;">
                       <td class="mono" style="padding-left:18px;">${fmtDate(r.date)}</td>
-                      <td style="padding-left:18px; color:#607a74;">↳ কিস্তি আদায় ${r.note? '— '+escapeHtml(r.note):''}</td>
+                      <td style="padding-left:18px; color:#8fa9a1;">↳ কিস্তি আদায় ${r.note? '— '+escapeHtml(r.note):''}</td>
                       <td></td>
                       <td class="mono good-text">${fmtMoney(r.amount)}</td>
                       <td></td>
@@ -3192,7 +3229,7 @@
                   <tr>
                     <td class="mono">${fmtDate(s.date)}</td>
                     <td>${s.type === 'deposit' ? '<span class="badge green">জমা</span>' : '<span class="badge orange">উত্তোলন</span>'}</td>
-                    <td class="mono" style="font-weight:600;color:${s.type==='deposit'?'#1f7a5b':'#b07a12'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
+                    <td class="mono" style="font-weight:600;color:${s.type==='deposit'?'#58d3a5':'#e8b64e'}">${s.type==='deposit'?'+':'-'} ${fmtMoney(s.amount)}</td>
                     <td>${escapeHtml(s.method || '-')}</td>
                     <td>${escapeHtml(s.note || '-')}</td>
                   </tr>`).join('') : '<tr><td colspan="5" class="empty">কোনো সঞ্চয় লেনদেন নেই।</td></tr>'}
@@ -3219,9 +3256,9 @@
                       <td class="mono ${ld>0?'danger-text':''}" style="font-weight:700">${fmtMoney(ld)}</td>
                     </tr>
                     ${db.repayments.filter(r => r.loanId === l.id).sort((a,b)=>a.date.localeCompare(b.date)).map(r => `
-                      <tr style="background:#fbfefd;">
+                      <tr style="background:#18261f;">
                         <td class="mono" style="padding-left:18px;">${fmtDate(r.date)}</td>
-                        <td style="padding-left:18px; color:#607a74;">↳ কিস্তি আদায় ${r.note ? '— '+escapeHtml(r.note) : ''}</td>
+                        <td style="padding-left:18px; color:#8fa9a1;">↳ কিস্তি আদায় ${r.note ? '— '+escapeHtml(r.note) : ''}</td>
                         <td></td>
                         <td class="mono good-text">${fmtMoney(r.amount)}</td>
                         <td></td>
